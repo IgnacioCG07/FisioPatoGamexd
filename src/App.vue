@@ -1,5 +1,7 @@
 <template>
   <div id="app-root">
+    <!-- Música ambiental del menú / consultorio -->
+    <audio ref="bgmAudioRef" src="/menu-bgm.mp3" loop preload="auto" />
 
     <!-- ══ PANTALLA DE INICIO (ESTILO NUTRITEST PIXEL-ART) ═════════════ -->
     <Transition name="screen-fade">
@@ -97,9 +99,19 @@
             </button>
           </nav>
 
-          <!-- Barra inferior izquierda: versión + créditos + acceso rápido a Repaso -->
+          <!-- Barra inferior izquierda: versión + música + créditos + acceso rápido a Repaso -->
           <div class="nutritest-footer-bar">
             <span class="nutritest-version">v1.0.0</span>
+
+            <button
+              type="button"
+              class="nt-music-pill"
+              :class="{ 'music-on': musicaActiva && musicaReproduciendo }"
+              :title="musicaActiva ? 'Silenciar música del menú' : 'Activar música del menú'"
+              @click="toggleMusica"
+            >
+              {{ musicaActiva ? '🎵 Música: ON' : '🔇 Música: OFF' }}
+            </button>
 
             <button
               type="button"
@@ -125,7 +137,7 @@
           </div>
         </div>
 
-        <!-- ── Modal: Configuración (Bloques de estudio + Carrera) ──────── -->
+        <!-- ── Modal: Configuración (Bloques de estudio + Audio + Carrera) ─ -->
         <Transition name="screen-fade">
           <div v-if="showConfigModal" class="nt-modal-overlay" @click.self="showConfigModal = false">
             <div class="nt-modal-card">
@@ -134,12 +146,39 @@
                 <div class="nt-modal-title-wrap">
                   <span class="nt-modal-kicker">CONSULTORIO NUTRITEST</span>
                   <h3>Configuración del Turno y Carrera</h3>
-                  <p>Selecciona el bloque fisiopatológico a evaluar y revisa tu rango clínico.</p>
+                  <p>Ajusta la música ambiental, selecciona el bloque de estudio y revisa tu rango clínico.</p>
                 </div>
                 <button type="button" class="nt-modal-close" @click="showConfigModal = false">✕</button>
               </header>
 
               <div class="nt-modal-body">
+                <!-- Panel de Audio / Música del Menú -->
+                <div class="nt-audio-panel">
+                  <div class="nt-audio-row">
+                    <span class="nt-audio-title">🎵 MÚSICA DEL CONSULTORIO:</span>
+                    <button
+                      type="button"
+                      class="nt-audio-toggle"
+                      :class="{ activo: musicaActiva }"
+                      @click="toggleMusica"
+                    >
+                      {{ musicaActiva ? '🔊 Activada' : '🔇 Silenciada' }}
+                    </button>
+                  </div>
+                  <div class="nt-audio-slider-row">
+                    <span>Volumen: {{ Math.round(volumenMusica * 100) }}%</span>
+                    <input
+                      type="range"
+                      min="0"
+                      max="1"
+                      step="0.05"
+                      :value="volumenMusica"
+                      class="nt-volume-slider"
+                      @input="cambiarVolumen(($event.target as HTMLInputElement).valueAsNumber)"
+                    />
+                  </div>
+                </div>
+
                 <div class="selector-estudio-panel">
                   <span class="selector-estudio-label">📚 BLOQUE DE ESTUDIO PARA ESTE TURNO:</span>
                   <div class="selector-estudio-chips">
@@ -618,6 +657,9 @@
           <button class="help-btn" @click="juegoIniciado = false" title="Volver al menú principal">
             🏠 MENÚ
           </button>
+          <button class="help-btn" @click="toggleMusica" :title="musicaActiva ? 'Silenciar música' : 'Activar música'">
+            {{ musicaActiva ? '🎵 MÚSICA' : '🔇 SILENCIO' }}
+          </button>
           <span class="footer-hint">
             <span class="kbd">CLIC</span> PESTAÑAS · 🎓 Creado por <strong>Ignacio Acuña</strong> (Juegos Serios — UNACH)
           </span>
@@ -690,7 +732,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, computed } from 'vue'
+import { ref, watch, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useGameManager } from './composables/useGameManager'
 import { useProgressTracker } from './composables/useProgressTracker'
 import { useCarrera } from './composables/useCarrera'
@@ -773,6 +815,72 @@ function dismissTutorial(): void {
   showTutorial.value = false
   localStorage.setItem(TUTORIAL_KEY, '1')
 }
+
+// ─── Música ambiental del Menú / Consultorio ─────────────────────────────────
+
+const bgmAudioRef = ref<HTMLAudioElement | null>(null)
+const musicaActiva = ref<boolean>(localStorage.getItem('nutritest-bgm-muted') !== '1')
+const musicaReproduciendo = ref<boolean>(false)
+const volumenMusica = ref<number>(Number(localStorage.getItem('nutritest-bgm-vol') ?? '0.45'))
+
+function sincronizarReproduccion(): void {
+  const el = bgmAudioRef.value
+  if (!el) return
+  // En el menú suena al volumen elegido; durante el turno baja suavemente para acompañar
+  const factor = juegoIniciado.value ? 0.55 : 1.0
+  el.volume = Math.max(0, Math.min(1, volumenMusica.value * factor))
+
+  if (musicaActiva.value) {
+    el.play()
+      .then(() => {
+        musicaReproduciendo.value = true
+      })
+      .catch(() => {
+        musicaReproduciendo.value = false
+      })
+  } else {
+    el.pause()
+    musicaReproduciendo.value = false
+  }
+}
+
+function toggleMusica(): void {
+  musicaActiva.value = !musicaActiva.value
+  localStorage.setItem('nutritest-bgm-muted', musicaActiva.value ? '0' : '1')
+  sincronizarReproduccion()
+}
+
+function cambiarVolumen(nuevoVol: number): void {
+  if (Number.isNaN(nuevoVol)) return
+  volumenMusica.value = Math.max(0, Math.min(1, nuevoVol))
+  localStorage.setItem('nutritest-bgm-vol', String(volumenMusica.value))
+  if (volumenMusica.value > 0 && !musicaActiva.value) {
+    musicaActiva.value = true
+    localStorage.setItem('nutritest-bgm-muted', '0')
+  }
+  sincronizarReproduccion()
+}
+
+function desbloquearAudioPrimerClick(): void {
+  if (musicaActiva.value && !musicaReproduciendo.value) {
+    sincronizarReproduccion()
+  }
+}
+
+watch(juegoIniciado, () => {
+  sincronizarReproduccion()
+})
+
+onMounted(() => {
+  sincronizarReproduccion()
+  window.addEventListener('pointerdown', desbloquearAudioPrimerClick, { passive: true })
+  window.addEventListener('keydown', desbloquearAudioPrimerClick, { passive: true })
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('pointerdown', desbloquearAudioPrimerClick)
+  window.removeEventListener('keydown', desbloquearAudioPrimerClick)
+})
 
 // ─── Derivados visuales (solo presentación) ──────────────────────────────────
 
@@ -1361,6 +1469,89 @@ html, body {
 .nt-credits-pill:hover {
   transform: translateY(-1px);
   filter: brightness(1.12);
+}
+
+.nt-music-pill {
+  background: rgba(34, 40, 31, 0.92);
+  color: #f3e4c8;
+  border: 2px solid #141712;
+  box-shadow: inset 0 1px 0 #5b6354, 0 2px 0 rgba(0, 0, 0, 0.45);
+  border-radius: 5px;
+  padding: 3px 10px;
+  font-family: var(--font-pixel);
+  font-size: clamp(0.66rem, 0.95vw, 0.8rem);
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+.nt-music-pill.music-on {
+  background: linear-gradient(180deg, #4b8f42 0%, #376e30 100%);
+  color: #fff;
+  box-shadow: inset 0 1px 0 #79c46e, 0 2px 0 rgba(0, 0, 0, 0.45);
+}
+
+.nt-music-pill:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.12);
+}
+
+.nt-audio-panel {
+  background: rgba(15, 20, 32, 0.9);
+  border: 1px solid rgba(111, 212, 122, 0.35);
+  border-radius: 8px;
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #e2e8f0;
+}
+
+.nt-audio-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.nt-audio-title {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #6fd47a;
+  font-family: var(--font-mono);
+}
+
+.nt-audio-toggle {
+  background: #283024;
+  color: #cbd5e1;
+  border: 2px solid #141712;
+  border-radius: 5px;
+  padding: 4px 12px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.nt-audio-toggle.activo {
+  background: #3fa34d;
+  color: #fff;
+}
+
+.nt-audio-slider-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.78rem;
+  color: #cbd5e1;
+}
+
+.nt-volume-slider {
+  flex: 1;
+  max-width: 240px;
+  accent-color: #3fa34d;
+  cursor: pointer;
 }
 
 .nt-credits-box {
