@@ -601,19 +601,27 @@
                 <EvaluacionClinica />
               </section>
 
-              <!-- Accesorios de escritorio -->
+              <!-- Panel lateral derecho del escritorio (Estilo NutriTest) -->
               <aside class="desk-side">
-                <div class="side-top" aria-hidden="true">
-                  <svg class="deco deco-plant" viewBox="0 0 16 18" shape-rendering="crispEdges">
-                    <rect v-for="(r, i) in PLANT" :key="i" :x="r[0]" :y="r[1]" :width="r[2]" :height="r[3]" :fill="r[4]" />
-                  </svg>
-                  <svg class="deco deco-mug" viewBox="0 0 14 13" shape-rendering="crispEdges">
-                    <rect v-for="(r, i) in MUG" :key="i" :x="r[0]" :y="r[1]" :width="r[2]" :height="r[3]" :fill="r[4]" />
-                  </svg>
+                <!-- Tarjeta del personaje: Nutricionista de Turno -->
+                <div class="nutri-desk-card">
+                  <img src="/nutricionista-char.png" alt="Nutricionista" class="nutri-desk-avatar" />
+                  <div class="nutri-desk-info">
+                    <span class="nutri-desk-kicker">NUTRICIONISTA</span>
+                    <strong class="nutri-desk-rank">{{ carrera.rangoActual.icono }} {{ carrera.rangoActual.titulo }}</strong>
+                    <span class="nutri-desk-sub">Revisión clínica activa</span>
+                  </div>
                 </div>
 
+                <!-- Checklist de pasos de la consulta -->
                 <div class="sticky-note">
-                  <h3 class="sticky-title">★ NO OLVIDES</h3>
+                  <div class="sticky-pin" aria-hidden="true" />
+                  <div class="sticky-head-row">
+                    <h3 class="sticky-title">★ PASOS CLÍNICOS</h3>
+                    <span class="sticky-count">
+                      {{ checklist.filter(i => i.done).length }}/{{ checklist.length }}
+                    </span>
+                  </div>
                   <ul class="sticky-list">
                     <li v-for="item in checklist" :key="item.id" :class="{ done: item.done }">
                       <span class="chk">{{ item.done ? '✓' : '' }}</span>
@@ -622,24 +630,36 @@
                   </ul>
                 </div>
 
+                <!-- Libreta de registro del turno (fondo papel sólido y legible) -->
                 <div class="notes-pad">
-                  <h3 class="pad-title">NOTAS DEL TURNO</h3>
-                  <ul class="pad-lines">
-                    <li>Turno {{ gameManager.turnoActual }} · Caso {{ gameManager.indiceCasoActual + 1 }}/{{ gameManager.casosPorTurno }}</li>
-                    <li>Aciertos: {{ gameManager.estadisticasTurno.correctos }}</li>
-                    <li>Errores: {{ gameManager.estadisticasTurno.incorrectos }}</li>
-                    <li v-if="tracker.progreso.rachaActual >= 3">🔥 Racha de {{ tracker.progreso.rachaActual }}</li>
-                    <li v-else>Documentos: {{ tabsVistas.length }}/{{ TABS.length }}</li>
-                  </ul>
+                  <h3 class="pad-title">📋 BITÁCORA DEL TURNO</h3>
+                  <div class="pad-grid">
+                    <div class="pad-row">
+                      <span class="pad-key">Turno {{ gameManager.turnoActual }}</span>
+                      <span class="pad-val">Caso {{ gameManager.indiceCasoActual + 1 }}/{{ gameManager.casosPorTurno }}</span>
+                    </div>
+                    <div class="pad-row">
+                      <span class="pad-key">Aciertos</span>
+                      <span class="pad-val pad-ok">✓ {{ gameManager.estadisticasTurno.correctos }}</span>
+                    </div>
+                    <div class="pad-row">
+                      <span class="pad-key">Errores</span>
+                      <span class="pad-val pad-err">✗ {{ gameManager.estadisticasTurno.incorrectos }}</span>
+                    </div>
+                    <div class="pad-row">
+                      <span class="pad-key">Expediente</span>
+                      <span class="pad-val">{{ tabsVistas.length }}/{{ TABS.length }} vistos</span>
+                    </div>
+                    <div v-if="tracker.progreso.rachaActual >= 3" class="pad-racha">
+                      🔥 Racha activa de {{ tracker.progreso.rachaActual }}
+                    </div>
+                  </div>
                 </div>
 
                 <div class="desk-plaque">
-                  BUEN CRITERIO,<br />DECISIONES CUIDADOSAS.
+                  <span class="plaque-title">✦ NUTRITEST ✦</span>
+                  <span class="plaque-sub">EVALÚA · DIAGNOSTICA · CUIDA</span>
                 </div>
-
-                <svg class="deco deco-pen" viewBox="0 0 30 6" shape-rendering="crispEdges" aria-hidden="true">
-                  <rect v-for="(r, i) in PEN" :key="i" :x="r[0]" :y="r[1]" :width="r[2]" :height="r[3]" :fill="r[4]" />
-                </svg>
               </aside>
 
             </div>
@@ -951,55 +971,6 @@ const WAVE_PATH = (() => {
   }
   return d
 })()
-
-// ─── Pixel art decorativo [x, y, w, h, color] ────────────────────────────────
-
-type PxRect = [number, number, number, number, string]
-
-const MUG: PxRect[] = [
-  [1, 2, 10, 11, '#1a1210'],
-  [2, 3, 8, 9, '#ece8de'],
-  [8, 3, 2, 9, '#cfc9bb'],
-  [2, 3, 8, 2, '#3b2314'],
-  [3, 3, 3, 1, '#6a4428'],
-  [11, 4, 3, 1, '#1a1210'],
-  [13, 4, 1, 6, '#1a1210'],
-  [11, 9, 3, 1, '#1a1210'],
-  [5, 7, 2, 4, '#3b78c4'],
-  [4, 8, 4, 2, '#3b78c4'],
-]
-
-const PLANT: PxRect[] = [
-  [7, 2, 2, 9, '#2f6b33'],
-  [3, 4, 4, 3, '#4f9d4a'],
-  [2, 5, 2, 2, '#4f9d4a'],
-  [3, 4, 2, 1, '#7cc56a'],
-  [9, 2, 5, 3, '#4f9d4a'],
-  [12, 3, 3, 2, '#4f9d4a'],
-  [9, 2, 3, 1, '#7cc56a'],
-  [4, 8, 3, 3, '#3d8540'],
-  [3, 9, 1, 1, '#3d8540'],
-  [9, 7, 4, 3, '#3d8540'],
-  [12, 8, 2, 1, '#3d8540'],
-  [4, 10, 8, 1, '#3a2616'],
-  [3, 11, 10, 2, '#1a1210'],
-  [4, 11, 8, 1, '#cf7040'],
-  [4, 12, 8, 1, '#a34e2c'],
-  [4, 13, 8, 5, '#1a1210'],
-  [5, 13, 6, 4, '#b5562f'],
-  [9, 13, 2, 4, '#8f3f22'],
-]
-
-const PEN: PxRect[] = [
-  [3, 1, 22, 4, '#1a1210'],
-  [4, 2, 20, 2, '#1f3a7a'],
-  [4, 2, 20, 1, '#3a5bb0'],
-  [1, 2, 2, 2, '#1a1210'],
-  [2, 2, 1, 2, '#9aa0a6'],
-  [25, 1, 3, 4, '#1a1210'],
-  [25, 2, 2, 2, '#d9b34a'],
-  [14, 0, 10, 1, '#d9b34a'],
-]
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -2536,7 +2507,7 @@ html, body {
   min-width: 0;
 }
 
-/* ── Accesorios de escritorio ────────────────────────────────────────────── */
+/* ── Panel lateral derecho del escritorio (Estilo NutriTest) ────────────── */
 
 .desk-side {
   position: relative;
@@ -2544,127 +2515,268 @@ html, body {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 14px;
-  overflow: hidden;
-  padding-top: 2px;
+  gap: 12px;
+  overflow-y: auto;
+  padding: 2px 2px 6px;
 }
 
-.side-top {
+/* 1. Tarjeta de la Nutricionista */
+.nutri-desk-card {
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  padding: 0 4px;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  background: linear-gradient(180deg, #353c30 0%, #262b22 100%);
+  border: 2px solid #121510;
+  border-radius: 7px;
+  box-shadow:
+    inset 0 2px 0 #5b6653,
+    0 5px 0 rgba(0, 0, 0, 0.38);
   flex-shrink: 0;
 }
 
-.deco { image-rendering: pixelated; filter: drop-shadow(0 5px 0 rgba(0, 0, 0, 0.35)); }
-.deco-plant { width: 74px; height: auto; }
-.deco-mug { width: 78px; height: auto; }
-
-.sticky-note {
+.nutri-desk-avatar {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+  background: #c5bfb3;
+  border: 2px solid #121510;
+  border-radius: 6px;
+  image-rendering: pixelated;
   flex-shrink: 0;
-  padding: 10px 12px 12px;
-  background: linear-gradient(#f3d567, #e8c24c);
-  color: #4a3a10;
-  transform: rotate(-1.4deg);
-  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.3), 0 12px 18px rgba(0, 0, 0, 0.3);
+}
+
+.nutri-desk-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.nutri-desk-kicker {
+  font: 800 9px/1 var(--font-pixel);
+  letter-spacing: 0.12em;
+  color: #e4bc7a;
+}
+
+.nutri-desk-rank {
+  font: 700 12px/1.2 var(--font-pixel);
+  color: #fff6e5;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nutri-desk-sub {
+  font: 500 10px/1.2 var(--font-pixel);
+  color: #a9b89e;
+}
+
+/* 2. Checklist de pasos clínicos */
+.sticky-note {
+  position: relative;
+  flex-shrink: 0;
+  padding: 14px 12px 12px;
+  background: linear-gradient(180deg, #f8e27c 0%, #ebd058 100%);
+  color: #3f300b;
+  border: 2px solid #2b2108;
+  border-radius: 6px;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.55),
+    0 6px 0 rgba(0, 0, 0, 0.35);
+}
+
+.sticky-pin {
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ff7b72, #b8231d);
+  border: 2px solid #1e1210;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.4);
+}
+
+.sticky-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 6px;
+  margin-bottom: 8px;
+  border-bottom: 2px dashed rgba(74, 58, 16, 0.35);
 }
 
 .sticky-title {
-  font: 700 13px/1 var(--font-pixel);
-  letter-spacing: 0.1em;
-  padding-bottom: 6px;
-  margin-bottom: 6px;
-  border-bottom: 2px dashed rgba(74, 58, 16, 0.4);
+  font: 800 11px/1 var(--font-pixel);
+  letter-spacing: 0.08em;
+  color: #3a2b07;
+  margin: 0;
+}
+
+.sticky-count {
+  font: 800 10px/1 var(--font-digits);
+  background: rgba(58, 43, 7, 0.14);
+  color: #3a2b07;
+  padding: 2px 6px;
+  border-radius: 4px;
 }
 
 .sticky-list {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
 }
 
 .sticky-list li {
   display: flex;
   align-items: center;
   gap: 8px;
-  font: 500 13px/1.1 var(--font-pixel);
-  transition: opacity 0.2s ease;
+  font: 600 12px/1.2 var(--font-pixel);
+  transition: all 0.18s ease;
 }
 
-.sticky-list li.done { opacity: 0.6; }
-.sticky-list li.done .chk-label { text-decoration: line-through; text-decoration-thickness: 2px; }
+.sticky-list li.done {
+  color: #215c29;
+}
+
+.sticky-list li.done .chk {
+  background: #2f853b;
+  border-color: #163d1b;
+  color: #fff;
+}
+
+.sticky-list li.done .chk-label {
+  text-decoration: line-through;
+  opacity: 0.72;
+}
 
 .chk {
-  width: 15px;
-  height: 15px;
+  width: 16px;
+  height: 16px;
   flex-shrink: 0;
   display: grid;
   place-items: center;
   border: 2px solid #5a4310;
-  background: rgba(255, 255, 255, 0.35);
-  font: 700 12px/1 var(--font-pixel);
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.55);
+  font: 800 11px/1 var(--font-pixel);
   color: #1f6b2c;
 }
 
+/* 3. Libreta de bitácora del turno (fondo de papel sólido y alto contraste) */
 .notes-pad {
   flex-shrink: 0;
   position: relative;
-  padding: 18px 12px 10px;
-  background: linear-gradient(#f4ecd4, #e9dfbf);
-  color: var(--ink);
-  transform: rotate(1deg);
-  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.3), 0 12px 18px rgba(0, 0, 0, 0.3);
-  background-image: repeating-linear-gradient(180deg, transparent 0 21px, rgba(60, 90, 140, 0.22) 21px 22px);
+  padding: 18px 12px 12px;
+  background-color: #f6ebd3;
+  background-image:
+    repeating-linear-gradient(180deg, transparent 0 23px, rgba(70, 95, 140, 0.16) 23px 24px),
+    linear-gradient(180deg, #faf2df 0%, #ede0c2 100%);
+  color: #2b2118;
+  border: 2px solid #231b12;
+  border-radius: 6px;
+  box-shadow:
+    inset 0 2px 0 #fffaf0,
+    0 6px 0 rgba(0, 0, 0, 0.35);
 }
 
 .notes-pad::before {
   content: '';
   position: absolute;
-  top: 4px;
-  left: 8px;
-  right: 8px;
+  top: 5px;
+  left: 10px;
+  right: 10px;
   height: 8px;
-  background: radial-gradient(circle at 5px 4px, #3a3a40 0 3px, transparent 3.5px) 0 0 / 14px 8px repeat-x;
+  background: radial-gradient(circle at 5px 4px, #35373d 0 3px, transparent 3.5px) 0 0 / 16px 8px repeat-x;
 }
 
 .pad-title {
-  font: 700 11px/1 var(--font-pixel);
-  letter-spacing: 0.12em;
-  color: #b8322c;
-  margin-bottom: 6px;
+  font: 800 11px/1.2 var(--font-pixel);
+  letter-spacing: 0.08em;
+  color: #9e2a25;
+  margin-bottom: 8px;
+  padding-bottom: 5px;
+  border-bottom: 2px solid rgba(158, 42, 37, 0.25);
 }
 
-.pad-lines {
-  list-style: none;
-  font: 500 13px/22px var(--font-pixel);
+.pad-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
+.pad-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 600 12px/1.3 var(--font-pixel);
+  color: #3b2f25;
+}
+
+.pad-key {
+  color: #6b5a46;
+}
+
+.pad-val {
+  font-weight: 700;
+  color: #231b12;
+  background: rgba(120, 95, 50, 0.12);
+  padding: 1px 7px;
+  border-radius: 4px;
+}
+
+.pad-val.pad-ok {
+  background: rgba(47, 133, 59, 0.18);
+  color: #1d6829;
+}
+
+.pad-val.pad-err {
+  background: rgba(184, 50, 44, 0.16);
+  color: #a3221d;
+}
+
+.pad-racha {
+  margin-top: 4px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: rgba(217, 119, 6, 0.18);
+  color: #9a3412;
+  font: 700 11px/1.2 var(--font-pixel);
+  text-align: center;
+}
+
+/* 4. Placa del escritorio */
 .desk-plaque {
   flex-shrink: 0;
   margin-top: auto;
   padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
   text-align: center;
-  font: 600 11px/1.4 var(--font-pixel);
-  letter-spacing: 0.08em;
-  color: #f6e7b4;
-  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.6);
-  background: linear-gradient(#9a7430, #6f5120);
-  border: 2px solid #3d2c10;
-  border-radius: 3px;
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.25), 0 4px 0 rgba(0, 0, 0, 0.4);
+  background: linear-gradient(180deg, #b88c3e 0%, #7d5b22 100%);
+  border: 2px solid #2a1d08;
+  border-radius: 5px;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 240, 200, 0.4),
+    0 4px 0 rgba(0, 0, 0, 0.4);
 }
 
-.deco-pen {
-  position: absolute;
-  right: -6px;
-  bottom: 54px;
-  width: 128px;
-  height: auto;
-  transform: rotate(-52deg);
-  transform-origin: 100% 100%;
-  pointer-events: none;
+.plaque-title {
+  font: 800 11px/1.2 var(--font-pixel);
+  letter-spacing: 0.14em;
+  color: #fff3c4;
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.65);
+}
+
+.plaque-sub {
+  font: 700 9px/1.2 var(--font-pixel);
+  letter-spacing: 0.08em;
+  color: #f3dca2;
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.55);
 }
 
 /* ── Barra inferior ──────────────────────────────────────────────────────── */
