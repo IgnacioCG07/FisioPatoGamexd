@@ -1,7 +1,9 @@
 {
   "name": "auditor-clinico",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
+  "description": "NutriTest: juego serio de nutrición clínica y fisiopatología - UNACH",
+  "author": "Ignacio Cristóbal Acuña Gálvez",
   "type": "module",
   "scripts": {
     "dev": "vite",
