@@ -107,6 +107,8 @@ Durante las pruebas se detectaron detalles que corregimos para que la experienci
    * *Solución:* Aclaramos en la anamnesis qué estándar se aplica (IMC clásico en adultos vs. rango ampliado y circunferencia de pantorrilla en adultos mayores), agregando la explicación en el feedback.
 3. **Problema 3: Necesidad de entender claramente por qué un alimento no era adecuado.**
    * *Solución:* Añadimos una ventana de feedback clínico que explica en palabras sencillas el mecanismo biológico detrás de cada error (ej. por qué moderar carbohidratos en pacientes con dificultad respiratoria o regular ciertos vegetales con anticoagulantes).
+4. **Problema 4: Los antecedentes daban pistas directas del diagnóstico y la libreta lateral perdía contraste.**
+   * *Solución:* Se reescribieron los antecedentes clínicos para las 26 patologías sin revelar la respuesta, se integró el menú estilo *NutriTest* con personaje y música ambiental controlable, y se rediseñó la bitácora del turno con fondo sólido legible.
 
 ---
 
